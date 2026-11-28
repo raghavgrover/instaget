@@ -3,7 +3,7 @@
     <item
         android:id="@+id/homeFragment"
         android:icon="@drawable/ic_instagram"
-        android:title="IG" />
+        android:title="@string/nav_ig" />
     <item
         android:id="@+id/threadsFragment"
         android:icon="@drawable/ic_threads"

@@ -17,7 +17,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Free Limit Reached"
+        android:text="@string/label_free_limit_title"
         android:textColor="#1A1A1A"
         android:textSize="20sp"
         android:textStyle="bold"

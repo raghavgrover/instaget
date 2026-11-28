@@ -50,7 +50,7 @@ class PremiumFragment : Fragment() {
             viewModel.subscriptionState.collect { state ->
                 val prev = previousSubscriptionState
                 if (prev == SubscriptionState.FREE && state.isSubscribed()) {
-                    Snackbar.make(binding.root, "Subscription activated! Thank you.", Snackbar.LENGTH_LONG).show()
+                    Snackbar.make(binding.root, R.string.msg_subscription_activated, Snackbar.LENGTH_LONG).show()
                 }
                 previousSubscriptionState = state
                 renderSubscriptionState(state)
@@ -121,17 +121,17 @@ class PremiumFragment : Fragment() {
                             it.getMonthlyProductDetails() == null &&
                             it.getAnnualProductDetails() == null
                         }) {
-                        "Subscriptions not set up yet in Play Console. Check back soon."
+                        getString(R.string.msg_subscriptions_not_ready)
                     } else {
-                        "Unable to connect to Play Store. Please try again."
+                        getString(R.string.msg_play_store_unavailable)
                     }
                     Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
                 }
             }
         }
 
-        binding.tvTerms.setOnClickListener { openWebView("Terms of Use", R.string.url_terms_of_use) }
-        binding.tvPrivacy.setOnClickListener { openWebView("Privacy Policy", R.string.url_privacy_policy) }
+        binding.tvTerms.setOnClickListener { openWebView(getString(R.string.title_terms_of_use), R.string.url_terms_of_use) }
+        binding.tvPrivacy.setOnClickListener { openWebView(getString(R.string.title_privacy_policy), R.string.url_privacy_policy) }
 
         binding.btnRestore.setOnClickListener {
             viewModel.restorePurchases { active ->
@@ -171,11 +171,11 @@ class PremiumFragment : Fragment() {
             strokeWidth = if (selectedPlan == SelectedPlan.ANNUAL) 6 else 0
         }
         binding.btnSubscribe.isEnabled = true
-        binding.btnSubscribe.text = when (selectedPlan) {
-            SelectedPlan.MONTHLY -> "Subscribe Monthly"
-            SelectedPlan.SEMI_ANNUAL -> "Subscribe Semi-annually"
-            SelectedPlan.ANNUAL -> "Subscribe Annually"
-        }
+        binding.btnSubscribe.setText(when (selectedPlan) {
+            SelectedPlan.MONTHLY -> R.string.btn_subscribe_plan_monthly
+            SelectedPlan.SEMI_ANNUAL -> R.string.btn_subscribe_plan_semi_annual
+            SelectedPlan.ANNUAL -> R.string.btn_subscribe_plan_annual
+        })
     }
 
     private fun renderSubscriptionState(state: SubscriptionState) {
@@ -222,7 +222,7 @@ class PremiumFragment : Fragment() {
             val sdf = java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.getDefault())
             val expiryDate = sdf.format(java.util.Date(expiryMs))
             binding.tvCancellationNotice.text =
-                "Your subscription has been cancelled\nand will expire on ~$expiryDate"
+                getString(R.string.msg_subscription_cancelled, expiryDate)
             binding.tvCancellationNotice.visibility = View.VISIBLE
         } else {
             binding.tvCancellationNotice.visibility = View.GONE

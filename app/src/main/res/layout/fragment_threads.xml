@@ -22,18 +22,18 @@
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:src="@drawable/ic_threads"
-                android:contentDescription="Threads"
+                android:contentDescription="@string/nav_threads"
                 app:tint="@color/white" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="Threads"
+                android:text="@string/nav_threads"
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold" />
         </LinearLayout>
-        <!-- Right-side icon group: help circle + credits badge -->
+        <!-- Right-side icon group: language globe + help circle + credits badge -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -41,6 +41,17 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingEnd="12dp">
+
+            <ImageView
+                android:id="@+id/ivLanguage"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="10dp"
+                android:src="@drawable/ic_language"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_language" />
 
             <ImageView
                 android:id="@+id/ivHelp"
@@ -51,7 +62,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Help" />
+                android:contentDescription="@string/cd_help" />
 
             <TextView
                 android:id="@+id/tvCredits"
@@ -94,7 +105,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Download Threads Content"
+                    android:text="@string/threads_heading"
                     android:textColor="@color/textPrimary"
                     android:textSize="16sp"
                     android:textStyle="bold"
@@ -104,7 +115,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Photos • Videos • Text Posts • Carousels"
+                    android:text="@string/threads_supported_types"
                     android:textColor="@color/textSecondary"
                     android:textSize="12sp"
                     android:gravity="center" />
@@ -117,7 +128,7 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Paste Threads link here…"
+                android:hint="@string/hint_paste_threads_link"
                 app:endIconMode="custom"
                 app:endIconDrawable="@drawable/ic_paste"
                 app:endIconContentDescription="@string/label_paste"
@@ -142,7 +153,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="12dp"
-                android:text="Fetch &amp; Download"
+                android:text="@string/btn_fetch_download"
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 app:backgroundTint="@color/colorPrimary"
@@ -249,7 +260,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginEnd="6dp"
-                            android:text="Copy Text"
+                            android:text="@string/btn_copy_text"
                             app:strokeColor="@color/colorPrimary" />
 
                         <com.google.android.material.button.MaterialButton
@@ -258,7 +269,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginStart="6dp"
-                            android:text="Save as .txt"
+                            android:text="@string/btn_save_txt"
                             android:textColor="@color/white"
                             app:backgroundTint="@color/colorPrimary"
                             app:cornerRadius="8dp" />

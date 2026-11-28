@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.instaget.downloader.data.InstagramScraper
 import com.instaget.downloader.data.MediaInfo
+import com.instaget.downloader.data.ScrapeErrors
 import com.instaget.downloader.data.db.AppDatabase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,11 +31,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun fetchMedia(url: String) {
         if (url.isBlank()) {
-            _scrapeState.value = ScrapeState.Error("Please paste an Instagram link")
+            _scrapeState.value = ScrapeState.Error(ScrapeErrors.PASTE_IG_LINK)
             return
         }
         if (!url.contains("instagram.com")) {
-            _scrapeState.value = ScrapeState.Error("Invalid Instagram URL")
+            _scrapeState.value = ScrapeState.Error(ScrapeErrors.INVALID_IG_LINK)
             return
         }
 

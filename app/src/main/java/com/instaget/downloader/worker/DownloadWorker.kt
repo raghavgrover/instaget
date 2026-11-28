@@ -18,7 +18,11 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import kotlinx.coroutines.CancellationException
 import java.net.UnknownHostException
+import androidx.annotation.StringRes
 import com.instaget.downloader.R
+import com.instaget.downloader.data.ScrapeErrors
+import com.instaget.downloader.i18n.LocaleManager
+import com.instaget.downloader.ui.UiText
 import com.instaget.downloader.ads.CreditsManager
 import com.instaget.downloader.data.db.AppDatabase
 import com.instaget.downloader.data.db.MediaItem
@@ -99,7 +103,7 @@ class DownloadWorker(
                 saveViaMediaStore(body.byteStream(), filename, isVideo, contentLength)
             } else {
                 saveToFile(body.byteStream(), filename, isVideo, contentLength)
-            } ?: return Result.failure(workDataOf("error" to "Failed to save file"))
+            } ?: return Result.failure(workDataOf("error" to ScrapeErrors.SAVE_FAILED))
 
             Log.d(TAG, "Saved to: $savedUri")
             setProgress(workDataOf(KEY_PROGRESS to 100))
@@ -135,7 +139,7 @@ class DownloadWorker(
             }
 
             val notify = inputData.getBoolean(KEY_NOTIFY_ON_COMPLETE, false)
-            if (notify) postNotification("InstGet: Download complete", filename)
+            if (notify) postNotification(R.string.notif_download_complete, filename)
 
             Result.success(workDataOf(KEY_SAVED_URI to uriString))
         } catch (e: CancellationException) {
@@ -145,25 +149,28 @@ class DownloadWorker(
             Log.w(TAG, "DNS failure (attempt ${runAttemptCount + 1}): ${e.message}")
             if (runAttemptCount >= 2) {
                 val notify = inputData.getBoolean(KEY_NOTIFY_ON_COMPLETE, false)
-                if (notify) postNotification("InstGet: Download failed", "Network error — check your connection")
-                Result.failure(workDataOf("error" to "Network error"))
+                if (notify) postNotification(R.string.notif_download_failed, strings.getString(R.string.err_network))
+                Result.failure(workDataOf("error" to ScrapeErrors.NETWORK))
             } else {
                 Result.retry()
             }
         } catch (e: Exception) {
             Log.e(TAG, "Download error", e)
             val notify = inputData.getBoolean(KEY_NOTIFY_ON_COMPLETE, false)
-            if (notify) postNotification("InstGet: Download failed", e.message ?: "Unknown error")
+            if (notify) postNotification(R.string.notif_download_failed, UiText.error(strings, e.message, R.string.err_download_failed))
             Result.failure(workDataOf("error" to (e.message ?: "Unknown error")))
         }
     }
 
-    private fun postNotification(title: String, text: String) {
+    /** Resources in the user's chosen app language (the application context isn't, below Android 13). */
+    private val strings: Context get() = LocaleManager.localized(applicationContext)
+
+    private fun postNotification(@StringRes title: Int, text: String) {
         val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (manager.getNotificationChannel(CHANNEL_ID) == null) {
                 manager.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, "Downloads", NotificationManager.IMPORTANCE_DEFAULT)
+                    NotificationChannel(CHANNEL_ID, strings.getString(R.string.notif_channel_downloads), NotificationManager.IMPORTANCE_DEFAULT)
                 )
             }
         }
@@ -179,7 +186,7 @@ class DownloadWorker(
 
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_download_arrow)
-            .setContentTitle(title)
+            .setContentTitle(strings.getString(title))
             .setContentText(text)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)

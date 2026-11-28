@@ -4,6 +4,7 @@ import com.instaget.downloader.analytics.Analytics
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.instaget.downloader.data.ScrapeErrors
 import com.instaget.downloader.data.ThreadsPostInfo
 import com.instaget.downloader.data.ThreadsScraper
 import com.instaget.downloader.data.db.AppDatabase
@@ -31,11 +32,11 @@ class ThreadsViewModel(application: Application) : AndroidViewModel(application)
 
     fun fetchPost(url: String) {
         if (url.isBlank()) {
-            _scrapeState.value = ThreadsScrapeState.Error("Please paste a Threads link")
+            _scrapeState.value = ThreadsScrapeState.Error(ScrapeErrors.PASTE_THREADS_LINK)
             return
         }
         if (!scraper.isThreadsUrl(url)) {
-            _scrapeState.value = ThreadsScrapeState.Error("Invalid Threads Link")
+            _scrapeState.value = ThreadsScrapeState.Error(ScrapeErrors.INVALID_THREADS_LINK)
             return
         }
 

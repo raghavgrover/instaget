@@ -108,11 +108,11 @@ class ThreadsScraper {
     suspend fun fetchPostInfo(rawUrl: String): Result<ThreadsPostInfo> = withContext(Dispatchers.IO) {
         val url = resolveShareUrl(rawUrl)
             ?: return@withContext Result.failure(
-                Exception("Could not open this Threads link — please check your connection and try again")
+                Exception(ScrapeErrors.THREADS_OPEN_FAILED)
             )
         val postId = extractPostId(url)
             ?: return@withContext Result.failure(
-                IllegalArgumentException("Invalid Threads URL — expected threads.net/@username/post/ID")
+                IllegalArgumentException(ScrapeErrors.THREADS_INVALID_URL)
             )
         val urlUsername = extractUsername(url) ?: ""
 
@@ -140,7 +140,7 @@ class ThreadsScraper {
 
             val info = parseFromOGTags(ogHtml, postId, urlUsername)
                 ?: return@withContext Result.failure(
-                    Exception("Could not parse post — it may be private or Threads blocked the request")
+                    Exception(ScrapeErrors.THREADS_PARSE_FAILED)
                 )
 
             // A video post's thumbnail shares its CDN bucket with images elsewhere on the page,

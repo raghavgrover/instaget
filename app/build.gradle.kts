@@ -85,6 +85,11 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+    bundle {
+        // Users pick the app language in-app, so every language must ship in the base APK
+        // instead of being split out by Play per device language.
+        language { enableSplit = false }
+    }
     buildFeatures {
         viewBinding = true
         buildConfig = true

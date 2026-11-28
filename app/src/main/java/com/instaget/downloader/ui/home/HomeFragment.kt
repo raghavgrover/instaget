@@ -1,5 +1,7 @@
 package com.instaget.downloader.ui.home
 
+import com.instaget.downloader.LanguageActivity
+import com.instaget.downloader.ui.UiText
 import com.instaget.downloader.analytics.Analytics
 import android.Manifest
 import android.content.ClipboardManager
@@ -67,7 +69,7 @@ class HomeFragment : Fragment() {
         if (results.values.all { it }) {
             pendingMediaInfo?.let { enqueueDownload(it) }
         } else {
-            Snackbar.make(binding.root, "Storage permission required to save files", Snackbar.LENGTH_LONG).show()
+            Snackbar.make(binding.root, R.string.msg_storage_permission, Snackbar.LENGTH_LONG).show()
         }
     }
 
@@ -83,7 +85,7 @@ class HomeFragment : Fragment() {
             val cb = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val text = cb.primaryClip?.getItemAt(0)?.text?.toString()
             if (!text.isNullOrBlank()) binding.etUrl.setText(text)
-            else Snackbar.make(binding.root, "Clipboard is empty", Snackbar.LENGTH_SHORT).show()
+            else Snackbar.make(binding.root, R.string.msg_clipboard_empty, Snackbar.LENGTH_SHORT).show()
         }
 
         // Set up ads infrastructure (credits replace the old 10-download hard limit)
@@ -98,6 +100,7 @@ class HomeFragment : Fragment() {
 
         binding.tvCredits.setOnClickListener { showCreditsInfoDialog() }
         binding.ivHelp.setOnClickListener { findNavController().navigate(R.id.helpFragment) }
+        binding.ivLanguage.setOnClickListener { startActivity(LanguageActivity.settingsIntent(requireContext())) }
 
         binding.btnDownload.setOnClickListener {
             val url = binding.etUrl.text?.toString()?.trim() ?: ""
@@ -115,7 +118,7 @@ class HomeFragment : Fragment() {
                         binding.progressIndicator.visibility = View.VISIBLE
                         binding.progressIndicator.isIndeterminate = true
                         binding.tvStatus.visibility = View.VISIBLE
-                        binding.tvStatus.text = "Fetching media info…"
+                        binding.tvStatus.setText(R.string.label_fetching_info)
                         binding.btnDownload.isEnabled = false
                     }
                     is ScrapeState.Success -> {
@@ -123,7 +126,7 @@ class HomeFragment : Fragment() {
                         binding.progressIndicator.visibility = View.GONE
                         val info = state.info
                         binding.tvStatus.visibility = View.VISIBLE
-                        binding.tvStatus.text = "@${info.username} · ${info.mediaType.replaceFirstChar { it.uppercase() }}"
+                        binding.tvStatus.text = "@${info.username} · ${UiText.mediaType(requireContext(), info.mediaType)}"
                         pendingMediaInfo = info
                         // Gate: show rewarded ad first if 0 credits, then start download
                         val isPremiumNow = BillingManager.getInstance(requireContext()).isUserSubscribed()
@@ -138,16 +141,17 @@ class HomeFragment : Fragment() {
                         binding.btnDownload.isEnabled = true
                         binding.progressIndicator.visibility = View.GONE
                         binding.tvStatus.visibility = View.VISIBLE
-                        binding.tvStatus.text = "Already downloaded ✓"
-                        Snackbar.make(binding.root, "This post is already in your library", Snackbar.LENGTH_LONG).show()
+                        binding.tvStatus.setText(R.string.label_already_downloaded)
+                        Snackbar.make(binding.root, R.string.msg_already_in_library, Snackbar.LENGTH_LONG).show()
                         viewModel.reset()
                     }
                     is ScrapeState.Error -> {
                         binding.btnDownload.isEnabled = true
                         binding.progressIndicator.visibility = View.GONE
                         binding.tvStatus.visibility = View.VISIBLE
-                        binding.tvStatus.text = state.message
-                        Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG).show()
+                        val errorText = UiText.error(requireContext(), state.message, R.string.err_download_failed)
+                        binding.tvStatus.text = errorText
+                        Snackbar.make(binding.root, errorText, Snackbar.LENGTH_LONG).show()
                         viewModel.reset()
                     }
                 }
@@ -185,12 +189,12 @@ class HomeFragment : Fragment() {
             info.videoUrl != null -> listOf(Triple(info.videoUrl, "InstGet_${timestamp}.mp4", "VIDEO"))
             info.mediaType == "video" -> {
                 // Video identified but URL missing — don't silently download the thumbnail
-                Snackbar.make(binding.root, "Could not get video URL — Instagram may require login for this content", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(binding.root, R.string.msg_video_url_unavailable, Snackbar.LENGTH_LONG).show()
                 return
             }
             info.imageUrl != null -> listOf(Triple(info.imageUrl, "InstGet_${timestamp}.jpg", "IMAGE"))
             else -> {
-                Snackbar.make(binding.root, "No downloadable URL found", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(binding.root, R.string.msg_no_download_url, Snackbar.LENGTH_LONG).show()
                 return
             }
         }
@@ -199,7 +203,7 @@ class HomeFragment : Fragment() {
         binding.progressIndicator.progress = 0
         binding.progressIndicator.visibility = View.VISIBLE
         binding.tvStatus.visibility = View.VISIBLE
-        binding.tvStatus.text = "Downloading…"
+        binding.tvStatus.setText(R.string.label_downloading)
 
         val workManager = WorkManager.getInstance(requireContext())
         val constraints = Constraints.Builder()
@@ -246,7 +250,7 @@ class HomeFragment : Fragment() {
                     if (it.state.isFinished) 100 else it.progress.getInt(DownloadWorker.KEY_PROGRESS, 0)
                 } / total
                 binding.progressIndicator.progress = pct
-                binding.tvStatus.text = "Downloading… $pct%"
+                binding.tvStatus.text = getString(R.string.label_downloading_pct, pct)
                 return@observe
             }
             reported = true
@@ -257,13 +261,14 @@ class HomeFragment : Fragment() {
                 saved == total -> {
                     Analytics.downloadSucceeded(Analytics.PLATFORM_INSTAGRAM, info.mediaType, total)
                     binding.etUrl.text?.clear()
-                    if (total > 1) "Saved $total files to DCIM/InstGet ✓" else "Saved to DCIM/InstGet ✓"
+                    if (total > 1) getString(R.string.msg_saved_many, total) else getString(R.string.msg_saved_one)
                 }
                 else -> {
                     val err = infos.firstOrNull { it.state == WorkInfo.State.FAILED }
                         ?.outputData?.getString("error") ?: "Download failed"
                     Analytics.downloadFailed(Analytics.PLATFORM_INSTAGRAM, err)
-                    if (saved == 0) err else "Saved $saved of $total files — ${total - saved} failed ($err)"
+                    val errText = UiText.error(requireContext(), err, R.string.err_download_failed)
+                    if (saved == 0) errText else getString(R.string.msg_saved_partial, saved, total, total - saved, errText)
                 }
             }
             binding.tvStatus.text = msg
@@ -275,29 +280,13 @@ class HomeFragment : Fragment() {
     private fun showCreditsInfoDialog() {
         val isPremium = BillingManager.getInstance(requireContext()).isUserSubscribed()
         val balance = CreditsManager.getCredits(requireContext())
-        val message = if (isPremium) {
-            "You're a Premium Member — enjoy unlimited downloads with no ads! 🎉"
-        } else {
-            val statusLine = when {
-                balance > 3 -> "You have $balance credits. You're good to go! 👍"
-                balance > 0 -> "You have $balance credit${if (balance == 1) "" else "s"} left — running low!"
-                else        -> "You're out of credits. Watch a short ad after your next download to earn more."
-            }
-            """$statusLine
-
-Each download uses 1 credit. When you run out, a short ad plays after the download — watch it fully to earn 2 more credits.
-
-You started with 10 free credits. Credits are yours to keep — they never expire.
-
-Go Premium to skip ads entirely and download without limits.
-"""
-        }
+        val message = UiText.creditsMessage(requireContext(), isPremium, balance)
         val builder = MaterialAlertDialogBuilder(requireContext(), R.style.RoundedAlertDialog)
-            .setTitle("⚡ Download Credits")
+            .setTitle(R.string.credits_dialog_title)
             .setMessage(message)
-            .setPositiveButton("Got it", null)
+            .setPositiveButton(R.string.btn_got_it, null)
         if (!isPremium) {
-            builder.setNegativeButton("Go Premium") { _, _ ->
+            builder.setNegativeButton(R.string.label_go_premium) { _, _ ->
                 requireActivity()
                     .findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(
                         R.id.bottomNavigationView

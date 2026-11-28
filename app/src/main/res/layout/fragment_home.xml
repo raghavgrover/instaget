@@ -19,7 +19,7 @@
             android:textColor="@color/white"
             android:textSize="20sp"
             android:textStyle="bold" />
-        <!-- Right-side icon group: help circle + credits badge -->
+        <!-- Right-side icon group: language globe + help circle + credits badge -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -27,6 +27,17 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingEnd="12dp">
+
+            <ImageView
+                android:id="@+id/ivLanguage"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="10dp"
+                android:src="@drawable/ic_language"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_language" />
 
             <ImageView
                 android:id="@+id/ivHelp"
@@ -37,7 +48,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Help" />
+                android:contentDescription="@string/cd_help" />
 
             <TextView
                 android:id="@+id/tvCredits"

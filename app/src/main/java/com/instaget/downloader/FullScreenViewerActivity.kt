@@ -215,7 +215,7 @@ class FullScreenViewerActivity : AppCompatActivity() {
             if (link.isNotBlank()) {
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("link", link))
-                Toast.makeText(this, "Link copied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.msg_link_copied, Toast.LENGTH_SHORT).show()
             }
         }
         binding.btnCopyUsername.setOnClickListener {
@@ -223,7 +223,7 @@ class FullScreenViewerActivity : AppCompatActivity() {
             if (text.isNotBlank()) {
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("username", text))
-                Toast.makeText(this, "Username copied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.msg_username_copied, Toast.LENGTH_SHORT).show()
             }
         }
         binding.btnCopyCaption.setOnClickListener {
@@ -231,7 +231,7 @@ class FullScreenViewerActivity : AppCompatActivity() {
             if (text.isNotBlank()) {
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("caption", text))
-                Toast.makeText(this, "Caption copied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.msg_caption_copied, Toast.LENGTH_SHORT).show()
             }
         }
         binding.btnPlayPause.setOnClickListener {

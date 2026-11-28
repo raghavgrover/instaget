@@ -73,7 +73,7 @@ class WelcomeActivity : AppCompatActivity() {
             startActivity(
                 Intent(this, WebViewActivity::class.java).apply {
                     putExtra(WebViewActivity.EXTRA_URL, getString(R.string.url_terms_of_use))
-                    putExtra(WebViewActivity.EXTRA_TITLE, "Terms of Use")
+                    putExtra(WebViewActivity.EXTRA_TITLE, getString(R.string.title_terms_of_use))
                 }
             )
         }
@@ -82,7 +82,7 @@ class WelcomeActivity : AppCompatActivity() {
             startActivity(
                 Intent(this, WebViewActivity::class.java).apply {
                     putExtra(WebViewActivity.EXTRA_URL, getString(R.string.url_privacy_policy))
-                    putExtra(WebViewActivity.EXTRA_TITLE, "Privacy Policy")
+                    putExtra(WebViewActivity.EXTRA_TITLE, getString(R.string.title_privacy_policy))
                 }
             )
         }

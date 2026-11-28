@@ -7,6 +7,9 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
+import androidx.annotation.StringRes
+import com.instaget.downloader.R
+import com.instaget.downloader.i18n.LocaleManager
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -114,7 +117,7 @@ class RewardedInterstitialManager private constructor(private val context: Conte
                         pendingActivity = null
                         pendingOnProceed = null
                         pendingOnCreditsUpdated = null
-                        showToast("Continuing without ad — enjoy your download!")
+                        showToast(R.string.msg_continuing_without_ad)
                         proceed?.invoke()
                     }
 
@@ -191,7 +194,7 @@ class RewardedInterstitialManager private constructor(private val context: Conte
             // Ad is still loading (e.g. onViewCreated called preload() just a moment ago).
             // Queue the request; firePendingGate() will show it the instant load completes.
             Log.d(TAG, "Ad loading — queuing gate request")
-            showToast("Loading ad…")
+            showToast(R.string.msg_loading_ad)
             hasPendingGate = true
             pendingActivity = WeakReference(activity)
             pendingOnProceed = onProceed
@@ -202,7 +205,7 @@ class RewardedInterstitialManager private constructor(private val context: Conte
             // User-initiated: cancel any pending backoff and allow a fresh round of retries.
             retryHandler.removeCallbacksAndMessages(null)
             retryAttempt = 0
-            showToast("Loading ad…")
+            showToast(R.string.msg_loading_ad)
             hasPendingGate = true
             pendingActivity = WeakReference(activity)
             pendingOnProceed = onProceed
@@ -239,7 +242,7 @@ class RewardedInterstitialManager private constructor(private val context: Conte
         onProceed: () -> Unit
     ) {
         val ad = rewardedAd ?: run {
-            showToast("Continuing without ad — enjoy your download!")
+            showToast(R.string.msg_continuing_without_ad)
             onProceed()
             return
         }
@@ -254,7 +257,7 @@ class RewardedInterstitialManager private constructor(private val context: Conte
                 if (rewardEarned) {
                     onProceed()
                 } else {
-                    showToast("Almost there! Finish the ad and get 2 free downloads. ⚡")
+                    showToast(R.string.msg_finish_ad)
                 }
             }
             override fun onAdFailedToShowFullScreenContent(err: AdError) {
@@ -262,7 +265,7 @@ class RewardedInterstitialManager private constructor(private val context: Conte
                 Analytics.rewardedAdResult("failed_show")
                 rewardedAd = null
                 preload()
-                showToast("Continuing without ad — enjoy your download!")
+                showToast(R.string.msg_continuing_without_ad)
                 onProceed()
             }
         }
@@ -282,9 +285,11 @@ class RewardedInterstitialManager private constructor(private val context: Conte
         rewardedAd = null
     }
 
-    private fun showToast(msg: String) {
+    private fun showToast(@StringRes msg: Int) {
         Handler(Looper.getMainLooper()).post {
-            Toast.makeText(context.applicationContext, msg, Toast.LENGTH_LONG).show()
+            // The application context follows the device language below Android 13.
+            val appContext = context.applicationContext
+            Toast.makeText(appContext, LocaleManager.localized(appContext).getString(msg), Toast.LENGTH_LONG).show()
         }
     }
 }

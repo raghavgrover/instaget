@@ -130,7 +130,7 @@ class InstagramScraper {
     suspend fun fetchMediaInfo(inputUrl: String): Result<MediaInfo> = withContext(Dispatchers.IO) {
         val url = if (SHARE_REGEX.containsMatchIn(inputUrl)) {
             resolveShareUrl(inputUrl)
-                ?: return@withContext Result.failure(Exception("Could not open this share link — copy the post link instead"))
+                ?: return@withContext Result.failure(Exception(ScrapeErrors.IG_SHARE_LINK))
         } else inputUrl
 
         val storyMediaId = STORY_REGEX.find(url)?.groupValues?.get(1)
@@ -139,7 +139,7 @@ class InstagramScraper {
         }
 
         val shortcode = extractShortcode(url)
-            ?: return@withContext Result.failure(IllegalArgumentException("Invalid Instagram URL — could not extract shortcode"))
+            ?: return@withContext Result.failure(IllegalArgumentException(ScrapeErrors.IG_INVALID_URL))
 
         Log.d(TAG, "Shortcode: $shortcode")
 
@@ -175,7 +175,7 @@ class InstagramScraper {
             }
         }
 
-        Result.failure(Exception("Could not fetch media — post may be private or Instagram changed their API"))
+        Result.failure(Exception(ScrapeErrors.IG_FETCH_FAILED))
     }
 
     /** Follows a /share/ link's redirect and returns the real post URL, or null if it didn't resolve. */
@@ -333,15 +333,13 @@ class InstagramScraper {
                 val result = queryGraphQL(shortcode, docId, csrfToken) ?: continue
                 val single = flattenStoryResult(result)
                 if (single.mediaType == "video") {
-                    return Result.failure(Exception(
-                        "This story is a video but Instagram requires a logged-in session to download it. Only picture stories can be downloaded anonymously."
-                    ))
+                    return Result.failure(Exception(ScrapeErrors.IG_STORY_VIDEO_LOGIN))
                 }
                 return Result.success(single.copy(shortcode = shortcode))
             } catch (_: Exception) {}
         }
 
-        return Result.failure(Exception("Stories can't be downloaded right now — Instagram requires a login to view them"))
+        return Result.failure(Exception(ScrapeErrors.IG_STORIES_UNAVAILABLE))
     }
 
     @VisibleForTesting internal fun flattenStoryResult(info: MediaInfo): MediaInfo {

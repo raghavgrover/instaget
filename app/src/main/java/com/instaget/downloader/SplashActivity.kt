@@ -6,6 +6,7 @@ import android.view.animation.OvershootInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.instaget.downloader.databinding.ActivitySplashBinding
+import com.instaget.downloader.i18n.LocaleManager
 
 class SplashActivity : AppCompatActivity() {
 
@@ -45,10 +46,11 @@ class SplashActivity : AppCompatActivity() {
             .setDuration(400L)
             .withEndAction {
                 binding.root.postDelayed({
-                    val nextActivity = if (WelcomeActivity.isTermsAccepted(this)) {
-                        MainActivity::class.java
-                    } else {
-                        WelcomeActivity::class.java
+                    // Language first, then the terms, then the app.
+                    val nextActivity = when {
+                        !LocaleManager.isLanguageChosen(this) -> LanguageActivity::class.java
+                        WelcomeActivity.isTermsAccepted(this) -> MainActivity::class.java
+                        else -> WelcomeActivity::class.java
                     }
                     startActivity(Intent(this, nextActivity))
                     finish()

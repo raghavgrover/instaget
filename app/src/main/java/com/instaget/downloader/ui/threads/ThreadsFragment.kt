@@ -1,5 +1,7 @@
 package com.instaget.downloader.ui.threads
 
+import com.instaget.downloader.LanguageActivity
+import com.instaget.downloader.ui.UiText
 import com.instaget.downloader.analytics.Analytics
 import android.Manifest
 import android.content.ClipData
@@ -63,7 +65,7 @@ class ThreadsFragment : Fragment() {
         if (results.values.all { it }) {
             pendingInfo?.let { enqueueMediaDownload(it) }
         } else {
-            Snackbar.make(binding.root, "Storage permission required to save files", Snackbar.LENGTH_LONG).show()
+            Snackbar.make(binding.root, R.string.msg_storage_permission, Snackbar.LENGTH_LONG).show()
         }
     }
 
@@ -80,7 +82,7 @@ class ThreadsFragment : Fragment() {
             val cb = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val text = cb.primaryClip?.getItemAt(0)?.text?.toString()
             if (!text.isNullOrBlank()) binding.etUrl.setText(text)
-            else Snackbar.make(binding.root, "Clipboard is empty", Snackbar.LENGTH_SHORT).show()
+            else Snackbar.make(binding.root, R.string.msg_clipboard_empty, Snackbar.LENGTH_SHORT).show()
         }
 
         // Set up ads infrastructure
@@ -95,6 +97,7 @@ class ThreadsFragment : Fragment() {
 
         binding.tvCredits.setOnClickListener { showCreditsInfoDialog() }
         binding.ivHelp.setOnClickListener { findNavController().navigate(R.id.helpFragment) }
+        binding.ivLanguage.setOnClickListener { startActivity(LanguageActivity.settingsIntent(requireContext())) }
 
         // Fetch & Download
         binding.btnFetch.setOnClickListener {
@@ -114,7 +117,7 @@ class ThreadsFragment : Fragment() {
                         binding.progressIndicator.visibility = View.VISIBLE
                         binding.progressIndicator.isIndeterminate = true
                         binding.tvStatus.visibility = View.VISIBLE
-                        binding.tvStatus.text = "Fetching post info…"
+                        binding.tvStatus.setText(R.string.label_fetching_post)
                         binding.btnFetch.isEnabled = false
                         binding.cardResult.visibility = View.GONE
                     }
@@ -128,16 +131,17 @@ class ThreadsFragment : Fragment() {
                         binding.btnFetch.isEnabled = true
                         binding.progressIndicator.visibility = View.GONE
                         binding.tvStatus.visibility = View.VISIBLE
-                        binding.tvStatus.text = "Already downloaded ✓"
-                        Snackbar.make(binding.root, "This post is already in your library", Snackbar.LENGTH_LONG).show()
+                        binding.tvStatus.setText(R.string.label_already_downloaded)
+                        Snackbar.make(binding.root, R.string.msg_already_in_library, Snackbar.LENGTH_LONG).show()
                         viewModel.reset()
                     }
                     is ThreadsScrapeState.Error -> {
                         binding.btnFetch.isEnabled = true
                         binding.progressIndicator.visibility = View.GONE
                         binding.tvStatus.visibility = View.VISIBLE
-                        binding.tvStatus.text = state.message
-                        Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG).show()
+                        val errorText = UiText.error(requireContext(), state.message, R.string.err_fetch_post_failed)
+                        binding.tvStatus.text = errorText
+                        Snackbar.make(binding.root, errorText, Snackbar.LENGTH_LONG).show()
                         viewModel.reset()
                     }
                 }
@@ -147,15 +151,9 @@ class ThreadsFragment : Fragment() {
 
     private fun showResult(info: ThreadsPostInfo) {
         // Update card content
-        binding.tvUsername.text = if (info.username.isNotBlank()) "@${info.username}" else "Unknown user"
+        binding.tvUsername.text = if (info.username.isNotBlank()) "@${info.username}" else getString(R.string.label_unknown_user)
 
-        val badge = when (info.mediaType) {
-            "video" -> "VIDEO"
-            "image" -> "PHOTO"
-            "carousel" -> "CAROUSEL"
-            else -> "TEXT"
-        }
-        binding.tvMediaType.text = badge
+        binding.tvMediaType.text = UiText.mediaType(requireContext(), info.mediaType).uppercase()
 
         if (info.text.isNotBlank()) {
             binding.tvPostText.text = info.text
@@ -191,29 +189,13 @@ class ThreadsFragment : Fragment() {
     private fun showCreditsInfoDialog() {
         val isPremium = BillingManager.getInstance(requireContext()).isUserSubscribed()
         val balance = CreditsManager.getCredits(requireContext())
-        val message = if (isPremium) {
-            "You're a Premium Member — enjoy unlimited downloads with no ads! 🎉"
-        } else {
-            val statusLine = when {
-                balance > 3 -> "You have $balance credits. You're good to go! 👍"
-                balance > 0 -> "You have $balance credit${if (balance == 1) "" else "s"} left — running low!"
-                else        -> "You're out of credits. Watch a short ad after your next download to earn more."
-            }
-            """$statusLine
-
-Each download uses 1 credit. When you run out, a short ad plays after the download — watch it fully to earn 2 more credits.
-
-You started with 10 free credits. Credits are yours to keep — they never expire.
-
-Go Premium to skip ads entirely and download without limits.
-"""
-        }
+        val message = UiText.creditsMessage(requireContext(), isPremium, balance)
         val builder = MaterialAlertDialogBuilder(requireContext(), R.style.RoundedAlertDialog)
-            .setTitle("⚡ Download Credits")
+            .setTitle(R.string.credits_dialog_title)
             .setMessage(message)
-            .setPositiveButton("Got it", null)
+            .setPositiveButton(R.string.btn_got_it, null)
         if (!isPremium) {
-            builder.setNegativeButton("Go Premium") { _, _ ->
+            builder.setNegativeButton(R.string.label_go_premium) { _, _ ->
                 requireActivity()
                     .findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(
                         R.id.bottomNavigationView
@@ -323,7 +305,7 @@ Go Premium to skip ads entirely and download without limits.
                 listOf(Triple(info.imageUrls.first(), "Threads_${timestamp}.jpg", "IMAGE"))
             }
             else -> {
-                Snackbar.make(binding.root, "No downloadable media URL found", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(binding.root, R.string.msg_no_download_url, Snackbar.LENGTH_LONG).show()
                 return
             }
         }
@@ -332,7 +314,7 @@ Go Premium to skip ads entirely and download without limits.
         binding.progressIndicator.progress = 0
         binding.progressIndicator.visibility = View.VISIBLE
         binding.tvStatus.visibility = View.VISIBLE
-        binding.tvStatus.text = "Downloading…"
+        binding.tvStatus.setText(R.string.label_downloading)
 
         val workManager = WorkManager.getInstance(requireContext())
         val constraints = Constraints.Builder()
@@ -381,7 +363,7 @@ Go Premium to skip ads entirely and download without limits.
                     if (it.state.isFinished) 100 else it.progress.getInt(DownloadWorker.KEY_PROGRESS, 0)
                 } / total
                 binding.progressIndicator.progress = pct
-                binding.tvStatus.text = "Downloading… $pct%"
+                binding.tvStatus.text = getString(R.string.label_downloading_pct, pct)
                 return@observe
             }
             reported = true
@@ -392,13 +374,14 @@ Go Premium to skip ads entirely and download without limits.
                 saved == total -> {
                     Analytics.downloadSucceeded(Analytics.PLATFORM_THREADS, info.mediaType, total)
                     binding.etUrl.text?.clear()
-                    if (total > 1) "Saved $total files to DCIM/InstGet ✓" else "Saved to DCIM/InstGet ✓"
+                    if (total > 1) getString(R.string.msg_saved_many, total) else getString(R.string.msg_saved_one)
                 }
                 else -> {
                     val err = infos.firstOrNull { it.state == WorkInfo.State.FAILED }
                         ?.outputData?.getString("error") ?: "Download failed"
                     Analytics.downloadFailed(Analytics.PLATFORM_THREADS, err)
-                    if (saved == 0) err else "Saved $saved of $total files — ${total - saved} failed ($err)"
+                    val errText = UiText.error(requireContext(), err, R.string.err_download_failed)
+                    if (saved == 0) errText else getString(R.string.msg_saved_partial, saved, total, total - saved, errText)
                 }
             }
             binding.tvStatus.text = msg
@@ -410,7 +393,7 @@ Go Premium to skip ads entirely and download without limits.
     private fun copyTextToClipboard(text: String) {
         val cb = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cb.setPrimaryClip(ClipData.newPlainText("Threads post", text))
-        Snackbar.make(binding.root, "Text copied to clipboard", Snackbar.LENGTH_SHORT).show()
+        Snackbar.make(binding.root, R.string.msg_text_copied, Snackbar.LENGTH_SHORT).show()
     }
 
     private fun saveTextToFile(info: ThreadsPostInfo) {
@@ -461,10 +444,10 @@ Go Premium to skip ads entirely and download without limits.
             if (savedPath != null) {
                 // Save to Library so it appears in the Downloads tab
                 viewModel.saveTextPostToLibrary(info, savedPath)
-                Snackbar.make(binding.root, "Saved to Downloads/InstGet ✓", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(binding.root, R.string.msg_saved_downloads, Snackbar.LENGTH_LONG).show()
                 binding.etUrl.text?.clear()
             } else {
-                Snackbar.make(binding.root, "Failed to save file", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(binding.root, R.string.msg_save_failed, Snackbar.LENGTH_LONG).show()
             }
         }
     }

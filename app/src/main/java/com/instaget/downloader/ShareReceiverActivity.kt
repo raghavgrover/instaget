@@ -44,7 +44,7 @@ class ShareReceiverActivity : AppCompatActivity() {
             igUrl != null      -> handleShare(igUrl,      KEY_PENDING_IG_URL,      "home")
             threadsUrl != null -> handleShare(threadsUrl, KEY_PENDING_THREADS_URL, "threads")
             else -> {
-                Toast.makeText(this, "No Instagram or Threads link found", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.msg_no_link_found, Toast.LENGTH_SHORT).show()
                 finish()
             }
         }
@@ -74,7 +74,7 @@ class ShareReceiverActivity : AppCompatActivity() {
                     putExtra("navigate_to", navigateTo)
                 }
             )
-            Toast.makeText(this@ShareReceiverActivity, "InstGet: Opening download…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this@ShareReceiverActivity, R.string.msg_opening_download, Toast.LENGTH_SHORT).show()
             finish()
         }
     }
