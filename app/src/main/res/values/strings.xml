@@ -3,7 +3,6 @@
     <!-- Brand names, language names and URLs: never translated. -->
     <string name="app_short_name" translatable="false">InstGet</string>
     <string name="nav_ig" translatable="false">IG</string>
-    <string name="nav_threads" translatable="false">Threads</string>
     <string name="url_terms_of_use" translatable="false">https://saanidhyasoftware.lovable.app/instaget/terms</string>
     <string name="url_privacy_policy" translatable="false">https://saanidhyasoftware.lovable.app/instaget/privacy</string>
     <string name="lang_name_en" translatable="false">English</string>
@@ -14,6 +13,7 @@
     <string name="app_name">InstGet - Video &amp; Photo Saver</string>
     <string name="disclaimer_not_affiliated">InstGet is an independent app. It is not affiliated with, endorsed or sponsored by Instagram, Threads or Meta.</string>
     <string name="tagline">Save media from Instagram and Threads</string>
+    <string name="nav_threads">Threads</string>
     <string name="nav_home">Home</string>
     <string name="nav_library">Library</string>
     <string name="nav_premium">Premium</string>

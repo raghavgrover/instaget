@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="nav_threads">Threads</string>
     <string name="app_name">InstGet - Penyimpan Video &amp; Foto</string>
     <string name="disclaimer_not_affiliated">InstGet adalah aplikasi independen. Tidak berafiliasi dengan, didukung, atau disponsori oleh Instagram, Threads, atau Meta.</string>
     <string name="tagline">Simpan media dari Instagram dan Threads</string>

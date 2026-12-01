@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="nav_threads">Threads</string>
     <string name="app_name">InstGet - Salvar Vídeos e Fotos</string>
     <string name="disclaimer_not_affiliated">O InstGet é um app independente. Não é afiliado, endossado nem patrocinado pelo Instagram, Threads ou Meta.</string>
     <string name="tagline">Salve mídias do Instagram e do Threads</string>
