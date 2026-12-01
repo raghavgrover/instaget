@@ -3,7 +3,7 @@
 Android app (`com.instaget.downloader`) that saves photos and videos from public Instagram and
 Threads posts. Published on Google Play as **InstGet - Video & Photo Saver**.
 
-Current release: **v1.10 (versionCode 11)**, minSdk 28, targetSdk 36.
+Current release: **v1.11 (versionCode 12)**, minSdk 28, targetSdk 36.
 
 ## What it does
 
