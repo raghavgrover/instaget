@@ -138,10 +138,21 @@ class ThreadsScraper {
                 ogHtml = fetchPageAsCrawler(url) ?: html
             }
 
-            val info = parseFromOGTags(ogHtml, postId, urlUsername)
+            val ogInfo = parseFromOGTags(ogHtml, postId, urlUsername)
                 ?: return@withContext Result.failure(
                     Exception(ScrapeErrors.THREADS_PARSE_FAILED)
                 )
+
+            // Some real photos live in a t39.x bucket, which isPostImage rejects because that
+            // bucket is usually generic link-preview art. The post's own SSR entry is
+            // trustworthy, so use its image when the OG tags alone made this look text-only.
+            val ownImage = if (ogInfo.mediaType == "text" && ogInfo.videoUrl == null) {
+                extractOwnPostImage(html, postId)
+            } else null
+            val info = if (ownImage != null) {
+                Log.d(TAG, "Own-post image recovered: ${ownImage.take(80)}")
+                ogInfo.copy(mediaType = "image", imageUrls = listOf(ownImage))
+            } else ogInfo
 
             // A video post's thumbnail shares its CDN bucket with images elsewhere on the page,
             // which tryEnrichCarousel would mistake for a carousel — so check the post's own
@@ -154,6 +165,10 @@ class ThreadsScraper {
                     videoThumbnailUrl = info.imageUrls.firstOrNull(),
                     imageUrls = emptyList()
                 )
+            } else if (ownImage != null && ownPostIsNotCarousel(html, postId)) {
+                // Other posts on the page share this bucket; without this their images
+                // would be collected as a carousel.
+                info
             } else {
                 tryEnrichCarousel(html, info)
             }
@@ -304,6 +319,34 @@ class ThreadsScraper {
         val url = urlMatch.groupValues[1].replace("\\/", "/").replace("&amp;", "&")
         return url.takeIf { it.contains("cdninstagram.com") || it.contains("fbcdn.net") }
     }
+
+    /**
+     * Returns this post's own image from its SSR entry, or null for a text post
+     * (`"candidates":[]`) or when the post isn't embedded. In the SSR JSON a post's
+     * `image_versions2` sits just before its `"code"`, so only the text between the previous
+     * post's `"code"` and this one is searched, and only the nearest `image_versions2` counts.
+     */
+    @VisibleForTesting internal fun extractOwnPostImage(html: String, postId: String): String? {
+        val codeAt = html.indexOf("\"code\":\"$postId\"")
+        if (codeAt < 0) return null
+        val previousPost = html.lastIndexOf("\"code\":\"", codeAt - 1).coerceAtLeast(0)
+        val versionsAt = html.lastIndexOf("\"image_versions2\"", codeAt)
+        if (versionsAt < previousPost) return null
+
+        val match = Regex("""^"image_versions2"\s*:\s*\{\s*"candidates"\s*:\s*\[\s*\{\s*"url"\s*:\s*"([^"]+)"""")
+            .find(html.substring(versionsAt, minOf(codeAt, versionsAt + 4000))) ?: return null
+        val url = Regex("""\\u([0-9a-fA-F]{4})""")
+            .replace(match.groupValues[1].replace("\\/", "/")) { it.groupValues[1].toInt(16).toChar().toString() }
+            .replace("&amp;", "&")
+        val isCdn = (url.contains("cdninstagram.com") || url.contains("fbcdn.net")) && url.contains("/v/")
+        val isAvatar = Regex("""/t\d+\.\d+-19/""").containsMatchIn(url)
+        return url.takeIf { isCdn && !isAvatar }
+    }
+
+    /** True when the post's own SSR entry says it has no carousel (`"carousel_media":null`). */
+    @VisibleForTesting internal fun ownPostIsNotCarousel(html: String, postId: String): Boolean =
+        Regex(""""code"\s*:\s*"${Regex.escape(postId)}"[^{}]{0,300}?"carousel_media"\s*:\s*null""")
+            .containsMatchIn(html)
 
     // ── GraphQL request ─────────────────────────────────────────────────────────
 

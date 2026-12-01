@@ -220,4 +220,41 @@ class ThreadsScraperTest {
         val html = """"code":"MINE","media_type":2,"video_versions":[{"url":"https://example.com/x.mp4"}],"""
         assertNull(scraper.extractOwnPostVideo(html, "MINE"))
     }
+
+    // Order seen on real photo-post pages: image_versions2 before "code", carousel_media after.
+    private fun ssrImagePost(code: String, candidates: String) =
+        """"media_type":1,"image_versions2":{"candidates":$candidates},"video_versions":null,""" +
+            """"code":"$code","carousel_media":null,"caption_add_on":null,"""
+
+    private fun candidate(name: String) =
+        """[{"url":"https:\/\/instagram.fdel1-8.fna.fbcdn.net\/v\/t39.30808-6\/$name.jpg?stp=dst-jpg&key=a\u00253D\u00253D","height":1080}]"""
+
+    @Test
+    fun extractOwnPostImage_returnsThisPostsImageUnescaped() {
+        val html = ssrImagePost("DOther", candidate("other")) + ssrImagePost("DPost1", candidate("mine")) +
+            ssrImagePost("DNext", candidate("next"))
+        assertEquals(
+            "https://instagram.fdel1-8.fna.fbcdn.net/v/t39.30808-6/mine.jpg?stp=dst-jpg&key=a%3D%3D",
+            scraper.extractOwnPostImage(html, "DPost1")
+        )
+        assertTrue(scraper.ownPostIsNotCarousel(html, "DPost1"))
+        assertFalse(scraper.ownPostIsNotCarousel(html, "DMissing"))
+    }
+
+    @Test
+    fun extractOwnPostImage_textPostDoesNotBorrowAnotherPostsImage() {
+        // Previous post has an image; this one is text-only (empty candidates)
+        val html = ssrImagePost("DOther", candidate("other")) + ssrImagePost("DPost1", "[]")
+        assertNull(scraper.extractOwnPostImage(html, "DPost1"))
+        // Post not embedded at all
+        assertNull(scraper.extractOwnPostImage(ssrImagePost("DOther", candidate("other")), "DPost1"))
+    }
+
+    @Test
+    fun extractOwnPostImage_rejectsAvatarsAndNonCdnUrls() {
+        val avatar = """"image_versions2":{"candidates":[{"url":"https:\/\/scontent.cdninstagram.com\/v\/t51.2885-19\/a.jpg"}]},"code":"DPost1","""
+        assertNull(scraper.extractOwnPostImage(avatar, "DPost1"))
+        val foreign = """"image_versions2":{"candidates":[{"url":"https:\/\/example.com\/v\/a.jpg"}]},"code":"DPost1","""
+        assertNull(scraper.extractOwnPostImage(foreign, "DPost1"))
+    }
 }
