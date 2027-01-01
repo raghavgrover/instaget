@@ -12,6 +12,7 @@ object ScrapeErrors {
     const val IG_FETCH_FAILED = "Could not fetch media — post may be private or Instagram changed their API"
     const val IG_STORY_VIDEO_LOGIN =
         "This story is a video but Instagram requires a logged-in session to download it. Only picture stories can be downloaded anonymously."
+    const val IG_STORY_ACCOUNT_LINK = "Story link has no story ID — copy the link of a single story"
     const val IG_STORIES_UNAVAILABLE = "Stories can't be downloaded right now — Instagram requires a login to view them"
 
     const val PASTE_THREADS_LINK = "Please paste a Threads link"

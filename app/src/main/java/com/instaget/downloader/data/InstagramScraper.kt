@@ -19,7 +19,9 @@ data class MediaInfo(
     val videoUrl: String?,
     val imageUrl: String?,
     val thumbnailUrl: String?,
-    val carouselItems: List<CarouselItem> = emptyList()
+    val carouselItems: List<CarouselItem> = emptyList(),
+    /** A video story Instagram won't give out; [imageUrl] is its still picture. */
+    val isPictureOnly: Boolean = false
 )
 
 data class CarouselItem(
@@ -35,6 +37,7 @@ class InstagramScraper {
         private const val GRAPHQL_URL = "https://www.instagram.com/graphql/query"
         private const val HOME_URL = "https://www.instagram.com/"
         private const val POST_PAGE_URL = "https://www.instagram.com/p/%s/"
+        private const val EMBED_PAGE_URL = "https://www.instagram.com/p/%s/embed/captioned/"
         // Server-rendered data blobs on the post page
         private val JSON_SCRIPT_REGEX = Regex(
             """<script type="application/json"[^>]*>(.*?)</script>""",
@@ -53,6 +56,10 @@ class InstagramScraper {
         // stories/username/123456789/
         private val STORY_REGEX =
             Regex("""instagram\.com/stories/[^/?]+/(\d+)""")
+        // stories/username/ — the account's stories as a whole. Instagram only lists those to
+        // logged-in users, so the link has to name one story.
+        private val STORY_ACCOUNT_REGEX =
+            Regex("""instagram\.com/stories/(?!highlights/)[A-Za-z0-9._]+/?(?:[?#]|$)""")
         private const val IG_ALPHABET =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
         private const val USER_AGENT =
@@ -62,6 +69,11 @@ class InstagramScraper {
             "Instagram/275.0.0.27.98 (iPhone; iOS 17.4.1; en_US; en-US; scale=3.00; 1125x2436; 654878038)"
         private const val STORY_API_URL_WEB = "https://www.instagram.com/api/v1/media/%s/info/"
         private const val STORY_API_URL_MOBILE = "https://i.instagram.com/api/v1/media/%s/info/"
+        // Story embed page markup
+        private val EMBED_MEDIA_TYPE_REGEX = Regex("""data-media-type="(\w+)"""")
+        private val EMBED_USERNAME_REGEX = Regex("""class="UsernameText">([^<]+)<""")
+        private val EMBED_IMAGE_SRC_REGEX = Regex("""\ssrc="([^"]+)"""")
+        private val CDN_URL_REGEX = Regex("""https://[a-z0-9.-]+\.(?:cdninstagram\.com|fbcdn\.net)/.+""", RegexOption.IGNORE_CASE)
         private val STORY_EXTRA_DOC_IDS = listOf("3802882259801936", "4428157403856178", "13748943738489442")
     }
 
@@ -81,6 +93,10 @@ class InstagramScraper {
         val mediaId = STORY_REGEX.find(url)?.groupValues?.get(1) ?: return null
         return mediaIdToShortcode(mediaId)
     }
+
+    /** True for `/stories/<user>/` links that don't say which story is meant. */
+    @VisibleForTesting internal fun isStoryAccountLink(url: String): Boolean =
+        STORY_ACCOUNT_REGEX.containsMatchIn(url.trim())
 
     @VisibleForTesting internal fun mediaIdToShortcode(mediaId: String): String {
         var n = mediaId.toLong()
@@ -136,6 +152,9 @@ class InstagramScraper {
         val storyMediaId = STORY_REGEX.find(url)?.groupValues?.get(1)
         if (storyMediaId != null) {
             return@withContext fetchStoryInfo(storyMediaId)
+        }
+        if (isStoryAccountLink(url)) {
+            return@withContext Result.failure(Exception(ScrapeErrors.IG_STORY_ACCOUNT_LINK))
         }
 
         val shortcode = extractShortcode(url)
@@ -269,6 +288,24 @@ class InstagramScraper {
     private fun fetchStoryInfo(mediaId: String): Result<MediaInfo> {
         Log.d(TAG, "Fetching story, mediaId=$mediaId")
         val shortcode = mediaIdToShortcode(mediaId)
+
+        // Primary: the public embed page still serves story media to logged-out visitors.
+        // The endpoints below now answer "login required", so they are only kept as fallbacks.
+        var isVideoWithoutUrl = false
+        try {
+            val info = fetchStoryFromEmbedPage(mediaId, shortcode)
+            if (info != null) {
+                val usable = asPictureIfVideoBlocked(info)
+                if (usable != null) {
+                    Log.d(TAG, "Story via embed page: type=${usable.mediaType} pictureOnly=${usable.isPictureOnly}")
+                    return Result.success(usable.copy(shortcode = shortcode))
+                }
+                isVideoWithoutUrl = true
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Story embed page failed: ${e.message}")
+        }
+
         val csrfToken = fetchCsrfToken()
 
         // 1. Try private API endpoints (www first — same domain as CSRF, then i.instagram.com)
@@ -339,7 +376,98 @@ class InstagramScraper {
             } catch (_: Exception) {}
         }
 
-        return Result.failure(Exception(ScrapeErrors.IG_STORIES_UNAVAILABLE))
+        return Result.failure(
+            Exception(if (isVideoWithoutUrl) ScrapeErrors.IG_STORY_VIDEO_LOGIN else ScrapeErrors.IG_STORIES_UNAVAILABLE)
+        )
+    }
+
+    /**
+     * Instagram withholds the video of stories with licensed music, which includes photos with
+     * music. Keeps the still picture of those, marked so the UI can say that's all it is.
+     * Returns null for a blocked video without a picture, and anything else unchanged.
+     */
+    @VisibleForTesting internal fun asPictureIfVideoBlocked(info: MediaInfo): MediaInfo? = when {
+        info.mediaType != "video" || info.videoUrl != null -> info
+        info.imageUrl != null -> info.copy(mediaType = "image", isPictureOnly = true)
+        else -> null
+    }
+
+    private fun fetchStoryFromEmbedPage(mediaId: String, shortcode: String): MediaInfo? {
+        // Like the post page, this needs the headers of a real browser navigation:
+        // without Sec-Fetch-* Instagram returns an app shell with no media in it.
+        val request = Request.Builder()
+            .url(EMBED_PAGE_URL.format(shortcode))
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+            .header("Accept-Language", "en-US,en;q=0.9")
+            .header("Sec-Fetch-Dest", "document")
+            .header("Sec-Fetch-Mode", "navigate")
+            .header("Sec-Fetch-Site", "none")
+            .header("Sec-Fetch-User", "?1")
+            .header("Upgrade-Insecure-Requests", "1")
+            .build()
+        val html = client.newCall(request).execute().use { response ->
+            Log.d(TAG, "Story embed page: HTTP ${response.code}")
+            if (!response.isSuccessful) return null
+            response.body?.string() ?: return null
+        }
+        return parseStoryEmbedPage(html, mediaId)
+    }
+
+    /**
+     * Reads a story out of its embed page. Videos carry a JSON blob with the same shape as
+     * GraphQL's xdt_shortcode_media; photos only have the rendered `<img>`. Expired, deleted
+     * and private stories get a page without either, which returns null. A video whose URL is
+     * missing is returned with a null [MediaInfo.videoUrl], never as its cover image.
+     */
+    @VisibleForTesting internal fun parseStoryEmbedPage(html: String, mediaId: String): MediaInfo? {
+        // Make sure the page is about this story and not something else Instagram chose to show
+        if (!html.contains("data-media-id=\"$mediaId\"")) return null
+
+        embedContextMedia(html)?.let { media ->
+            val info = parseXdtShortcodeMedia(media)
+            if (info.videoUrl != null && CDN_URL_REGEX.matches(info.videoUrl)) return info
+        }
+
+        val username = EMBED_USERNAME_REGEX.find(html)?.groupValues?.get(1)?.trim() ?: ""
+        val imageUrl = embedImageUrl(html)
+        val isVideo = EMBED_MEDIA_TYPE_REGEX.find(html)?.groupValues?.get(1) == "GraphVideo"
+        if (isVideo) return MediaInfo("", username, "", "video", null, imageUrl, imageUrl)
+        if (imageUrl == null) return null
+        return MediaInfo("", username, "", "image", null, imageUrl, imageUrl)
+    }
+
+    /** The media object inside the embed page's `"contextJSON":"{…}"` string, if it has one. */
+    private fun embedContextMedia(html: String): JSONObject? {
+        val key = "\"contextJSON\":\""
+        val start = html.indexOf(key)
+        if (start < 0) return null
+        // Walk to the closing quote by hand: a regex over a string this long can overflow the stack
+        val open = start + key.length - 1
+        var end = open + 1
+        while (end < html.length && html[end] != '"') {
+            end += if (html[end] == '\\') 2 else 1
+        }
+        if (end >= html.length) return null
+        return try {
+            val context = JSONArray("[" + html.substring(open, end + 1) + "]").getString(0)
+            JSONObject(context).optJSONObject("gql_data")?.optJSONObject("shortcode_media")
+        } catch (e: Exception) {
+            Log.w(TAG, "Story embed JSON parse error: ${e.message}")
+            null
+        }
+    }
+
+    private fun embedImageUrl(html: String): String? {
+        val marker = html.indexOf("class=\"EmbeddedMediaImage\"")
+        if (marker < 0) return null
+        val tagStart = html.lastIndexOf('<', marker)
+        val tagEnd = html.indexOf('>', marker)
+        if (tagStart < 0 || tagEnd < 0) return null
+        return EMBED_IMAGE_SRC_REGEX.find(html.substring(tagStart, tagEnd))
+            ?.groupValues?.get(1)
+            ?.replace("&amp;", "&")
+            ?.takeIf { CDN_URL_REGEX.matches(it) }
     }
 
     @VisibleForTesting internal fun flattenStoryResult(info: MediaInfo): MediaInfo {

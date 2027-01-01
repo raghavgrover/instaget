@@ -114,6 +114,7 @@
     <string name="msg_video_url_unavailable">Tidak dapat mengambil video — Instagram mungkin mewajibkan login untuk konten ini</string>
     <string name="msg_no_download_url">Tidak ada media yang dapat diunduh</string>
     <string name="msg_saved_one">Disimpan ke DCIM/InstGet ✓</string>
+    <string name="msg_saved_picture_only">Hanya gambar yang disimpan ✓ Instagram tidak mengizinkan video atau musik story ini diunduh.</string>
     <string name="msg_saved_many">%1$d file disimpan ke DCIM/InstGet ✓</string>
     <string name="msg_saved_partial">%1$d dari %2$d file disimpan — %3$d gagal (%4$s)</string>
     <string name="msg_text_copied">Teks disalin ke papan klip</string>
@@ -142,8 +143,9 @@
     <string name="err_network">Kesalahan jaringan — periksa koneksi Anda</string>
     <string name="err_share_link">Tidak dapat membuka tautan berbagi ini — salin tautan postingannya saja</string>
     <string name="err_ig_fetch_failed">Tidak dapat mengambil media — postingan mungkin privat atau sedang tidak tersedia</string>
-    <string name="err_story_video_login">Story ini berupa video dan Instagram mewajibkan login untuk mengunduhnya. Hanya story foto yang dapat diunduh.</string>
-    <string name="err_stories_unavailable">Story belum dapat diunduh saat ini — Instagram mewajibkan login untuk melihatnya</string>
+    <string name="err_story_video_login">Instagram tidak mengizinkan video story ini diunduh, sering kali karena musiknya.</string>
+    <string name="err_story_account_link">Tautan ini untuk akun, bukan untuk satu story. Buka story di Instagram, salin tautannya, lalu tempel di sini.</string>
+    <string name="err_stories_unavailable">Story ini tidak dapat diunduh — mungkin sudah kedaluwarsa atau akunnya privat</string>
     <string name="err_threads_open_failed">Tidak dapat membuka tautan Threads ini — periksa koneksi Anda dan coba lagi</string>
     <string name="err_threads_parse_failed">Tidak dapat membaca postingan ini — mungkin privat atau permintaan diblokir oleh Threads</string>
     <plurals name="credits_low">

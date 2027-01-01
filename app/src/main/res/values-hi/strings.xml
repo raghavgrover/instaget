@@ -114,6 +114,7 @@
     <string name="msg_video_url_unavailable">वीडियो नहीं मिल सका — इस कंटेंट के लिए इंस्टाग्राम पर लॉगिन ज़रूरी हो सकता है</string>
     <string name="msg_no_download_url">डाउनलोड करने लायक मीडिया नहीं मिला</string>
     <string name="msg_saved_one">DCIM/InstGet में सेव हो गया ✓</string>
+    <string name="msg_saved_picture_only">सिर्फ़ तस्वीर सेव हुई ✓ इंस्टाग्राम इस स्टोरी का वीडियो या म्यूज़िक डाउनलोड करने की अनुमति नहीं देता।</string>
     <string name="msg_saved_many">%1$d फ़ाइलें DCIM/InstGet में सेव हो गईं ✓</string>
     <string name="msg_saved_partial">%2$d में से %1$d फ़ाइलें सेव हुईं — %3$d विफल (%4$s)</string>
     <string name="msg_text_copied">टेक्स्ट क्लिपबोर्ड पर कॉपी हो गया</string>
@@ -142,8 +143,9 @@
     <string name="err_network">नेटवर्क की समस्या — अपना कनेक्शन जाँचें</string>
     <string name="err_share_link">यह शेयर लिंक नहीं खुल सका — इसके बजाय पोस्ट का लिंक कॉपी करें</string>
     <string name="err_ig_fetch_failed">मीडिया नहीं मिल सका — पोस्ट प्राइवेट हो सकती है या अभी उपलब्ध नहीं है</string>
-    <string name="err_story_video_login">यह स्टोरी एक वीडियो है और इसे डाउनलोड करने के लिए इंस्टाग्राम पर लॉगिन ज़रूरी है। सिर्फ़ फ़ोटो वाली स्टोरी डाउनलोड हो सकती हैं।</string>
-    <string name="err_stories_unavailable">स्टोरी अभी डाउनलोड नहीं हो सकतीं — इन्हें देखने के लिए इंस्टाग्राम पर लॉगिन ज़रूरी है</string>
+    <string name="err_story_video_login">इंस्टाग्राम इस स्टोरी का वीडियो डाउनलोड करने की अनुमति नहीं देता, अक्सर इसके म्यूज़िक की वजह से।</string>
+    <string name="err_story_account_link">यह लिंक अकाउंट का है, किसी एक स्टोरी का नहीं। इंस्टाग्राम में स्टोरी खोलें, उसका लिंक कॉपी करें और यहाँ पेस्ट करें।</string>
+    <string name="err_stories_unavailable">यह स्टोरी डाउनलोड नहीं हो सकी — हो सकता है कि यह एक्सपायर हो गई हो या अकाउंट प्राइवेट हो</string>
     <string name="err_threads_open_failed">यह थ्रेड्स लिंक नहीं खुल सका — कृपया अपना कनेक्शन जाँचें और फिर कोशिश करें</string>
     <string name="err_threads_parse_failed">यह पोस्ट पढ़ी नहीं जा सकी — यह प्राइवेट हो सकती है या थ्रेड्स ने अनुरोध रोक दिया</string>
     <plurals name="credits_low">

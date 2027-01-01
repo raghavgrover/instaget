@@ -19,6 +19,7 @@ object UiText {
             ScrapeErrors.IG_SHARE_LINK -> R.string.err_share_link
             ScrapeErrors.IG_FETCH_FAILED -> R.string.err_ig_fetch_failed
             ScrapeErrors.IG_STORY_VIDEO_LOGIN -> R.string.err_story_video_login
+            ScrapeErrors.IG_STORY_ACCOUNT_LINK -> R.string.err_story_account_link
             ScrapeErrors.IG_STORIES_UNAVAILABLE -> R.string.err_stories_unavailable
             ScrapeErrors.PASTE_THREADS_LINK -> R.string.err_paste_threads_link
             ScrapeErrors.INVALID_THREADS_LINK, ScrapeErrors.THREADS_INVALID_URL -> R.string.err_invalid_threads_link

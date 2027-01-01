@@ -261,7 +261,11 @@ class HomeFragment : Fragment() {
                 saved == total -> {
                     Analytics.downloadSucceeded(Analytics.PLATFORM_INSTAGRAM, info.mediaType, total)
                     binding.etUrl.text?.clear()
-                    if (total > 1) getString(R.string.msg_saved_many, total) else getString(R.string.msg_saved_one)
+                    when {
+                        info.isPictureOnly -> getString(R.string.msg_saved_picture_only)
+                        total > 1 -> getString(R.string.msg_saved_many, total)
+                        else -> getString(R.string.msg_saved_one)
+                    }
                 }
                 else -> {
                     val err = infos.firstOrNull { it.state == WorkInfo.State.FAILED }

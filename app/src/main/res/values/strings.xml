@@ -124,6 +124,7 @@
     <string name="msg_video_url_unavailable">Could not get the video — Instagram may require login for this content</string>
     <string name="msg_no_download_url">No downloadable media found</string>
     <string name="msg_saved_one">Saved to DCIM/InstGet ✓</string>
+    <string name="msg_saved_picture_only">Saved the picture only ✓ Instagram doesn\'t allow this story\'s video or music to be downloaded.</string>
     <string name="msg_saved_many">Saved %1$d files to DCIM/InstGet ✓</string>
     <string name="msg_saved_partial">Saved %1$d of %2$d files — %3$d failed (%4$s)</string>
     <string name="msg_text_copied">Text copied to clipboard</string>
@@ -152,8 +153,9 @@
     <string name="err_network">Network error — check your connection</string>
     <string name="err_share_link">Could not open this share link — copy the post link instead</string>
     <string name="err_ig_fetch_failed">Could not fetch media — the post may be private or unavailable right now</string>
-    <string name="err_story_video_login">This story is a video and Instagram requires login to download it. Only picture stories can be downloaded.</string>
-    <string name="err_stories_unavailable">Stories can\'t be downloaded right now — Instagram requires a login to view them</string>
+    <string name="err_story_video_login">Instagram doesn\'t allow this story\'s video to be downloaded, often because of its music.</string>
+    <string name="err_story_account_link">This link is for an account, not one story. Open the story in Instagram, copy its link, and paste it here.</string>
+    <string name="err_stories_unavailable">Couldn\'t download this story — it may have expired, or the account may be private</string>
     <string name="err_threads_open_failed">Could not open this Threads link — please check your connection and try again</string>
     <string name="err_threads_parse_failed">Could not read this post — it may be private or Threads blocked the request</string>
     <plurals name="credits_low">

@@ -114,6 +114,7 @@
     <string name="msg_video_url_unavailable">Não foi possível obter o vídeo — o Instagram pode exigir login para este conteúdo</string>
     <string name="msg_no_download_url">Nenhuma mídia para baixar foi encontrada</string>
     <string name="msg_saved_one">Salvo em DCIM/InstGet ✓</string>
+    <string name="msg_saved_picture_only">Só a imagem foi salva ✓ O Instagram não permite baixar o vídeo nem a música deste story.</string>
     <string name="msg_saved_many">%1$d arquivos salvos em DCIM/InstGet ✓</string>
     <string name="msg_saved_partial">%1$d de %2$d arquivos salvos — %3$d falharam (%4$s)</string>
     <string name="msg_text_copied">Texto copiado para a área de transferência</string>
@@ -142,8 +143,9 @@
     <string name="err_network">Erro de rede — verifique sua conexão</string>
     <string name="err_share_link">Não foi possível abrir este link de compartilhamento — copie o link do post</string>
     <string name="err_ig_fetch_failed">Não foi possível obter a mídia — o post pode ser privado ou estar indisponível no momento</string>
-    <string name="err_story_video_login">Este story é um vídeo e o Instagram exige login para baixá-lo. Só é possível baixar stories de foto.</string>
-    <string name="err_stories_unavailable">Não é possível baixar stories no momento — o Instagram exige login para vê-los</string>
+    <string name="err_story_video_login">O Instagram não permite baixar o vídeo deste story, geralmente por causa da música.</string>
+    <string name="err_story_account_link">Este link é de uma conta, não de um story. Abra o story no Instagram, copie o link dele e cole aqui.</string>
+    <string name="err_stories_unavailable">Não foi possível baixar este story — ele pode ter expirado ou a conta pode ser privada</string>
     <string name="err_threads_open_failed">Não foi possível abrir este link do Threads — verifique sua conexão e tente novamente</string>
     <string name="err_threads_parse_failed">Não foi possível ler este post — ele pode ser privado ou o Threads bloqueou a solicitação</string>
     <plurals name="credits_low">

@@ -216,4 +216,116 @@ class InstagramScraperTest {
         assertNull(scraper.parsePostPage(html, "CODE1"))
         assertNull(scraper.parsePostPage(postPage("""{"code":"OTHER","image_versions2":{"candidates":[]}}"""), "CODE1"))
     }
+
+    @Test
+    fun isStoryAccountLink_onlyMatchesLinksWithoutAStoryId() {
+        assertTrue(scraper.isStoryAccountLink("https://www.instagram.com/stories/some.user_1/"))
+        assertTrue(scraper.isStoryAccountLink("https://www.instagram.com/stories/someuser"))
+        assertTrue(scraper.isStoryAccountLink("https://instagram.com/stories/someuser/?igsh=abc "))
+        for (url in listOf(
+            "https://www.instagram.com/stories/someuser/4065160959277439644/",
+            "https://www.instagram.com/stories/someuser/4065160959277439644?igsh=abc",
+            "https://www.instagram.com/stories/highlights/17900000000000000/",
+            "https://www.instagram.com/someuser/",
+            "https://www.instagram.com/p/ABC123/",
+            "https://www.instagram.com/reel/ABC123/?igsh=abc"
+        )) assertEquals(url, false, scraper.isStoryAccountLink(url))
+    }
+
+    // ---- Story embed page ----------------------------------------------------------
+
+    private fun storyEmbed(mediaId: String, type: String, img: String?, context: String?): String {
+        val imgTag = img?.let {
+            """<img class="EmbeddedMediaImage" alt="Instagram post shared by &#064;creator" src="$it" srcset="https://scontent.cdninstagram.com/v/small.jpg 320w" />"""
+        } ?: ""
+        // The page carries the media JSON as a string inside JSON, so it is escaped once more
+        val contextJson = context?.let { JSONObject.quote(it) } ?: "null"
+        return """
+            <div class="Embed" data-media-type="$type" data-media-id="$mediaId" data-owner-id="1">
+            <span class="UsernameText">creator</span>$imgTag</div>
+            <script>requireLazy([],function(){s.handle({"require":[["PolarisEmbedSimple","init",[],[{"contextJSON":$contextJson}]],["Other","x",[],[]]]})})</script>
+        """.trimIndent()
+    }
+
+    private val storyVideoContext = """
+        {"context":{"type":"GraphVideo","shortcode":"BA"},"gql_data":{"shortcode_media":{
+          "__typename":"GraphVideo","id":"64","is_video":true,"product_type":"story",
+          "video_url":"https:\/\/instagram.fdel27-1.fna.fbcdn.net\/o1\/v\/t2\/story.mp4?a=1\u0026b=2",
+          "display_url":"https:\/\/instagram.fdel1-5.fna.fbcdn.net\/v\/t51\/cover.jpg?x=1\u0026y=2",
+          "owner":{"username":"creator"},
+          "edge_media_to_caption":{"edges":[{"node":{"text":"say \"hi\" \ud83c\udf89"}}]}}}}
+    """.trimIndent()
+
+    @Test
+    fun parseStoryEmbedPage_video() {
+        val html = storyEmbed("64", "GraphVideo", "https://scontent.cdninstagram.com/v/cover.jpg", storyVideoContext)
+        val info = scraper.parseStoryEmbedPage(html, "64")!!
+        assertEquals("video", info.mediaType)
+        assertEquals("https://instagram.fdel27-1.fna.fbcdn.net/o1/v/t2/story.mp4?a=1&b=2", info.videoUrl)
+        assertEquals("https://instagram.fdel1-5.fna.fbcdn.net/v/t51/cover.jpg?x=1&y=2", info.thumbnailUrl)
+        assertEquals("creator", info.username)
+        assertEquals("say \"hi\" \uD83C\uDF89", info.caption)
+        assertTrue(info.carouselItems.isEmpty())
+    }
+
+    @Test
+    fun parseStoryEmbedPage_photo() {
+        val html = storyEmbed("64", "GraphImage", "https://instagram.fdel1-5.fna.fbcdn.net/v/t51/full.jpg?stp=a&amp;b=2", null)
+        val info = scraper.parseStoryEmbedPage(html, "64")!!
+        assertEquals("image", info.mediaType)
+        assertNull(info.videoUrl)
+        assertEquals("https://instagram.fdel1-5.fna.fbcdn.net/v/t51/full.jpg?stp=a&b=2", info.imageUrl)
+        assertEquals("creator", info.username)
+    }
+
+    @Test
+    fun parseStoryEmbedPage_videoWithoutUrlIsNeverReturnedAsAPhoto() {
+        for (context in listOf(null, """{"gql_data":null}""", "{broken")) {
+            val html = storyEmbed("64", "GraphVideo", "https://scontent.cdninstagram.com/v/cover.jpg", context)
+            val info = scraper.parseStoryEmbedPage(html, "64")!!
+            assertEquals("video", info.mediaType)
+            assertNull(info.videoUrl)
+        }
+    }
+
+    @Test
+    fun asPictureIfVideoBlocked_keepsTheStillAndMarksIt() {
+        val cover = "https://scontent.cdninstagram.com/v/cover.jpg"
+        val blocked = scraper.parseStoryEmbedPage(
+            storyEmbed("64", "GraphVideo", cover, """{"context":{"copyright_blocked":true},"gql_data":{"shortcode_media":{"__typename":"GraphVideo","is_video":true}}}"""), "64")!!
+        val picture = scraper.asPictureIfVideoBlocked(blocked)!!
+        assertEquals("image", picture.mediaType)
+        assertEquals(cover, picture.imageUrl)
+        assertNull(picture.videoUrl)
+        assertTrue(picture.isPictureOnly)
+
+        assertNull(scraper.asPictureIfVideoBlocked(blocked.copy(imageUrl = null)))
+
+        // Ordinary stories pass through untouched
+        val video = scraper.parseStoryEmbedPage(storyEmbed("64", "GraphVideo", cover, storyVideoContext), "64")!!
+        assertEquals(video, scraper.asPictureIfVideoBlocked(video))
+        val photo = scraper.parseStoryEmbedPage(storyEmbed("64", "GraphImage", cover, null), "64")!!
+        assertEquals(photo, scraper.asPictureIfVideoBlocked(photo))
+        assertEquals(false, video.isPictureOnly || photo.isPictureOnly)
+    }
+
+    @Test
+    fun parseStoryEmbedPage_returnsNullForUnavailableOrDifferentStories() {
+        // Expired / private / deleted: a page with no media
+        assertNull(scraper.parseStoryEmbedPage("<html><body>View on Instagram</body></html>", "64"))
+        assertNull(scraper.parseStoryEmbedPage("", "64"))
+        // Another post's embed
+        val other = storyEmbed("65", "GraphImage", "https://scontent.cdninstagram.com/v/o.jpg", null)
+        assertNull(scraper.parseStoryEmbedPage(other, "64"))
+        // Photo without a usable image, and a URL that isn't Instagram's CDN
+        assertNull(scraper.parseStoryEmbedPage(storyEmbed("64", "GraphImage", null, null), "64"))
+        assertNull(scraper.parseStoryEmbedPage(storyEmbed("64", "GraphImage", "https://evil.example/cdninstagram.com/x.jpg", null), "64"))
+    }
+
+    @Test
+    fun parseStoryEmbedPage_survivesATruncatedPage() {
+        val html = storyEmbed("64", "GraphVideo", "https://scontent.cdninstagram.com/v/cover.jpg", storyVideoContext)
+        val cut = html.substring(0, html.indexOf("contextJSON") + 60)
+        assertNull(scraper.parseStoryEmbedPage(cut, "64")!!.videoUrl)
+    }
 }

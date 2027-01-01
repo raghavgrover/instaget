@@ -6,7 +6,10 @@ See `README.md` for the overview and layout.
 ## Product rules
 
 - **No Instagram or Threads login, ever.** Scrapers only use what a logged-out visitor can see.
-  Stories are deliberately unsupported for this reason.
+- Stories work from a link to one story (`/stories/<user>/<id>/`), read from the public embed page
+  (`/p/<code>/embed/captioned/`). Links without an ID would need a login, so they stay unsupported.
+  Stories with licensed music come back `copyright_blocked` with no video URL: save the still
+  picture and tell the user that's all it is (`isPictureOnly`).
 - The app is "InstGet". Don't use Instagram/Threads/Meta branding beyond naming the services, and
   keep the "not affiliated" disclaimer.
 

@@ -7,8 +7,8 @@ Current release: **v1.11 (versionCode 12)**, minSdk 28, targetSdk 36.
 
 ## What it does
 
-- **Instagram:** paste or share a post/reel link; photos, videos and carousels are saved to
-  `DCIM/InstGet`. No Instagram login is used, so private posts and stories are not supported.
+- **Instagram:** paste or share a post, reel or story link; photos, videos and carousels are saved
+  to `DCIM/InstGet`. No Instagram login is used, so only public posts and stories work.
 - **Threads:** photos, videos, carousels and text posts (text can be copied or saved as `.txt`).
 - **Library:** everything downloaded, with a full-screen viewer.
 - **Credits and Premium:** free users get 10 credits once per device; at zero a rewarded ad plays
