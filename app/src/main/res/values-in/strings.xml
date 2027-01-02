@@ -40,6 +40,7 @@
     <string name="title_terms_of_use">Ketentuan Penggunaan</string>
     <string name="title_privacy_policy">Kebijakan Privasi</string>
     <string name="policy_update_notice">Kami telah memperbarui Kebijakan Privasi. InstGet kini menggunakan Google Analytics for Firebase dan Crashlytics untuk memahami penggunaan aplikasi dan memperbaiki error, serta pengenal perangkat yang di-hash satu arah untuk mencegah penyalahgunaan kredit unduhan gratis. Kami tidak pernah mengumpulkan tautan, postingan, atau akun yang Anda unduh. Silakan tinjau Kebijakan Privasi di bawah ini.</string>
+    <string name="policy_update_notice_meta">Kami telah memperbarui Kebijakan Privasi. InstGet kini menggunakan SDK Meta untuk mengukur berapa banyak instalasi yang berasal dari iklan kami di aplikasi Meta. SDK ini memberi tahu Meta saat InstGet diinstal atau dibuka, beserta detail perangkat seperti ID iklan Anda. Kami tidak pernah membagikan tautan, postingan, atau akun yang Anda unduh. Silakan tinjau Kebijakan Privasi di bawah ini.</string>
     <string name="label_subscription_restored">Langganan dipulihkan!</string>
     <string name="label_no_active_subscription">Tidak ada langganan aktif</string>
     <string name="label_go_premium">Jadi Premium</string>

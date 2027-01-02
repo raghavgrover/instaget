@@ -40,6 +40,7 @@
     <string name="title_terms_of_use">उपयोग की शर्तें</string>
     <string name="title_privacy_policy">गोपनीयता नीति</string>
     <string name="policy_update_notice">हमने अपनी गोपनीयता नीति अपडेट की है। InstGet अब ऐप के उपयोग को समझने और क्रैश ठीक करने के लिए Google Analytics for Firebase और Crashlytics का उपयोग करता है, और मुफ़्त डाउनलोड क्रेडिट के दुरुपयोग को रोकने के लिए एकतरफ़ा हैश किए गए डिवाइस आइडेंटिफ़ायर का उपयोग करता है। हम आपके डाउनलोड किए गए लिंक, पोस्ट या अकाउंट कभी इकट्ठा नहीं करते। कृपया नीचे गोपनीयता नीति देखें।</string>
+    <string name="policy_update_notice_meta">हमने अपनी गोपनीयता नीति अपडेट की है। InstGet अब यह मापने के लिए Meta के SDK का उपयोग करता है कि Meta के ऐप्स पर हमारे विज्ञापनों से कितने इंस्टॉल आते हैं। InstGet इंस्टॉल होने या खुलने पर यह Meta को बताता है, साथ में आपके विज्ञापन आईडी जैसी डिवाइस की जानकारी भेजता है। हम आपके डाउनलोड किए गए लिंक, पोस्ट या अकाउंट कभी साझा नहीं करते। कृपया नीचे गोपनीयता नीति देखें।</string>
     <string name="label_subscription_restored">सब्सक्रिप्शन रीस्टोर हो गया!</string>
     <string name="label_no_active_subscription">कोई सक्रिय सब्सक्रिप्शन नहीं मिला</string>
     <string name="label_go_premium">प्रीमियम लें</string>

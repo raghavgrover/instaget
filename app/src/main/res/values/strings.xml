@@ -50,6 +50,7 @@
     <string name="title_terms_of_use">Terms of Use</string>
     <string name="title_privacy_policy">Privacy Policy</string>
     <string name="policy_update_notice">We\'ve updated our Privacy Policy. InstGet now uses Google Analytics for Firebase and Crashlytics to understand app usage and fix crashes, and a one-way hashed device identifier to prevent abuse of free download credits. We never collect the links, posts or accounts you download. Please review the Privacy Policy below.</string>
+    <string name="policy_update_notice_meta">We\'ve updated our Privacy Policy. InstGet now uses Meta\'s SDK to measure how many installs come from our ads on Meta\'s apps. It tells Meta when InstGet is installed or opened, with device details such as your advertising ID. We never share the links, posts or accounts you download. Please review the Privacy Policy below.</string>
     <string name="label_subscription_restored">Subscription restored!</string>
     <string name="label_no_active_subscription">No active subscription found</string>
     <string name="label_go_premium">Go Premium</string>

@@ -17,6 +17,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
+import com.instaget.downloader.analytics.MetaInstalls
 import com.instaget.downloader.billing.BillingManager
 import com.instaget.downloader.databinding.ActivityMainBinding
 
@@ -79,9 +80,12 @@ class MainActivity : AppCompatActivity() {
         consentInfo.requestConsentInfoUpdate(this, params, {
             UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) { formError ->
                 if (formError != null) Log.w("Consent", "Form error: ${formError.message}")
+                MetaInstalls.startIfAllowed(application)
             }
         }, { requestError ->
             Log.w("Consent", "Request error: ${requestError.message}")
+            // Offline, say: fall back to the answer remembered from an earlier launch.
+            MetaInstalls.startIfAllowed(application)
         })
     }
 

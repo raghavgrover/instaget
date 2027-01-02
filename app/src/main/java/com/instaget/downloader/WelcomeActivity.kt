@@ -24,8 +24,11 @@ class WelcomeActivity : AppCompatActivity() {
         private const val KEY_TERMS_ACCEPTED = "terms_accepted"   // v1: boolean, pre-1.7
         private const val KEY_TERMS_VERSION = "terms_version"
 
-        /** Bump when the terms/privacy policy change materially. 2 = Firebase + device check (v1.7). */
-        private const val TERMS_VERSION = 2
+        /**
+         * Bump when the terms/privacy policy change materially.
+         * 2 = Firebase + device check (v1.7), 3 = Meta install measurement (v1.13).
+         */
+        private const val TERMS_VERSION = 3
 
         private fun acceptedVersion(context: Context): Int {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -67,7 +70,14 @@ class WelcomeActivity : AppCompatActivity() {
         WindowInsetsControllerCompat(window, binding.root).isAppearanceLightStatusBars = false
 
         // Existing users who accepted older terms see what changed.
-        if (acceptedVersion(this) > 0) binding.tvPolicyUpdate.visibility = View.VISIBLE
+        val accepted = acceptedVersion(this)
+        if (accepted > 0) {
+            binding.tvPolicyUpdate.visibility = View.VISIBLE
+            binding.tvPolicyUpdate.text = listOfNotNull(
+                getString(R.string.policy_update_notice).takeIf { accepted < 2 },
+                getString(R.string.policy_update_notice_meta),
+            ).joinToString("\n\n")
+        }
 
         binding.tvTerms.setOnClickListener {
             startActivity(

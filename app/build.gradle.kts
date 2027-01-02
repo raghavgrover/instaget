@@ -36,8 +36,8 @@ android {
         applicationId = "com.instaget.downloader"
         minSdk = 28
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.12"
+        versionCode = 14
+        versionName = "1.13"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val admobAppId = localProps.getProperty("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713"
         val adBannerIg = localProps.getProperty("AD_BANNER_IG") ?: "ca-app-pub-3940256099942544/6300978111"
@@ -53,6 +53,14 @@ android {
         // Public by design: the function only records which device keys were granted.
         val supabaseUrl = localProps.getProperty("SUPABASE_URL") ?: "https://dwojyygknmodevuvqhar.supabase.co"
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        // Meta developer app "InstGet", used only to measure installs from our own Meta ads
+        // (see analytics/MetaInstalls.kt). Both values are public: they ship in every app that
+        // uses Meta's SDK. The app *secret* is different and must never be added here.
+        buildConfigField("String", "META_APP_ID", "\"1163608923128932\"")
+        buildConfigField("String", "META_CLIENT_TOKEN", "\"b734c6f7d7241150f2576d091bdff2fd\"")
+        // Debug builds stay silent so development never counts as installs.
+        // To test: ./gradlew :app:assembleDebug -PmetaEvents
+        buildConfigField("boolean", "META_EVENTS_IN_DEBUG", project.hasProperty("metaEvents").toString())
     }
 
     signingConfigs {
@@ -163,6 +171,9 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")
+
+    // Meta SDK (core only): install measurement for our own Meta ads
+    implementation("com.facebook.android:facebook-core:19.1.0")
 
     testImplementation(libs.junit)
     // Real org.json for JVM tests (android.jar only ships stubs)

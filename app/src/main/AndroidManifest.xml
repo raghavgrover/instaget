@@ -33,6 +33,26 @@
             android:name="google_analytics_adid_collection_enabled"
             android:value="false" />
 
+        <!-- Meta SDK: started by MetaInstalls after the consent step, never at process start.
+             Everything it can collect by itself is off. Screen titles and layouts could contain
+             links, usernames or captions, which the privacy policy says we never share. -->
+        <provider
+            android:name="com.facebook.internal.FacebookInitProvider"
+            android:authorities="${applicationId}.FacebookInitProvider"
+            tools:node="remove" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoInitEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogMetaDataEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogProductImprovementEnabled"
+            android:value="false" />
+
         <activity
             android:name=".SplashActivity"
             android:exported="true"

@@ -10,6 +10,11 @@ See `README.md` for the overview and layout.
   (`/p/<code>/embed/captioned/`). Links without an ID would need a login, so they stay unsupported.
   Stories with licensed music come back `copyright_blocked` with no video URL: save the still
   picture and tell the user that's all it is (`isPictureOnly`).
+- Meta's SDK (`analytics/MetaInstalls.kt`) reports only installs and app opens, for our own Meta
+  ads, and only after the terms and consent. Keep its automatic collection off, never call
+  `AppEventsLogger.activateApp` (it reads screens), and keep Event Suggestions and Automatic
+  Advanced Matching off in Events Manager. Debug builds send nothing unless built with
+  `-PmetaEvents`. New data collection means bumping `TERMS_VERSION` and the privacy policy first.
 - The app is "InstGet". Don't use Instagram/Threads/Meta branding beyond naming the services, and
   keep the "not affiliated" disclaimer.
 
