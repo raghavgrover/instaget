@@ -3,8 +3,8 @@
     <!-- Brand names, language names and URLs: never translated. -->
     <string name="app_short_name" translatable="false">InstGet</string>
     <string name="nav_ig" translatable="false">IG</string>
-    <string name="url_terms_of_use" translatable="false">https://saanidhyasoftware.lovable.app/instaget/terms</string>
-    <string name="url_privacy_policy" translatable="false">https://saanidhyasoftware.lovable.app/instaget/privacy</string>
+    <string name="url_terms_of_use" translatable="false">https://instaget.me/terms</string>
+    <string name="url_privacy_policy" translatable="false">https://instaget.me/privacy</string>
     <string name="lang_name_en" translatable="false">English</string>
     <string name="lang_name_hi" translatable="false">हिन्दी</string>
     <string name="lang_name_id" translatable="false">Bahasa Indonesia</string>
